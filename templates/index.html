@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Web Scraper</title>
+  <style>
+    body { font-family: sans-serif; max-width: 650px; margin: 60px auto; padding: 0 16px; }
+    form { display: flex; gap: 8px; margin-bottom: 20px; }
+    input { flex: 1; padding: 10px; font-size: 15px; }
+    button { padding: 10px 18px; font-size: 15px; cursor: pointer; }
+    #output { white-space: pre-wrap; line-height: 1.6; background: #f4f4f4; padding: 16px; border-radius: 6px; display: none; }
+    .error { color: #b91c1c; }
+  </style>
+</head>
+<body>
+  <h1>AI Web Scraper</h1>
+  <p>Paste a webpage URL to scrape and summarize it.</p>
+
+  <form id="scrape-form">
+    <input type="url" id="url-input" placeholder="https://en.wikipedia.org/wiki/Web_scraping" required />
+    <button type="submit" id="submit-btn">Summarize</button>
+  </form>
+
+  <div id="output"></div>
+
+  <script>
+    const form = document.getElementById("scrape-form");
+    const urlInput = document.getElementById("url-input");
+    const submitBtn = document.getElementById("submit-btn");
+    const output = document.getElementById("output");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      output.style.display = "block";
+      output.className = "";
+      output.textContent = "Loading...";
+      submitBtn.disabled = true;
+
+      try {
+        const res = await fetch("/api/summarize", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url: urlInput.value.trim() }),
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          output.className = "error";
+          output.textContent = data.error || "Something went wrong.";
+        } else {
+          output.textContent = data.summary;
+        }
+      } catch {
+        output.className = "error";
+        output.textContent = "Could not connect to server.";
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
